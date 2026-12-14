@@ -31,12 +31,22 @@ jobs:
             echo "::error::Version must use the numeric x.y.z format."
             exit 1
           fi
-          for secret in IOS_TEAM_ID IOS_CERTIFICATE_BASE64 IOS_CERTIFICATE_PASSWORD IOS_PROVISIONING_PROFILE_BASE64; do
-            if [[ -z "${!secret}" ]]; then
-              echo "::error::Repository Actions secret $secret is required. See ios/README.md."
-              exit 1
-            fi
-          done
+          if [[ -z "$IOS_TEAM_ID" ]]; then
+            echo "::error::Repository Actions secret IOS_TEAM_ID is required. See ios/README.md."
+            exit 1
+          fi
+          if [[ -z "$IOS_CERTIFICATE_BASE64" ]]; then
+            echo "::error::Repository Actions secret IOS_CERTIFICATE_BASE64 is required. See ios/README.md."
+            exit 1
+          fi
+          if [[ -z "$IOS_CERTIFICATE_PASSWORD" ]]; then
+            echo "::error::Repository Actions secret IOS_CERTIFICATE_PASSWORD is required. See ios/README.md."
+            exit 1
+          fi
+          if [[ -z "$IOS_PROVISIONING_PROFILE_BASE64" ]]; then
+            echo "::error::Repository Actions secret IOS_PROVISIONING_PROFILE_BASE64 is required. See ios/README.md."
+            exit 1
+          fi
 
       - name: Install Apple signing certificate and provisioning profile
         env:
