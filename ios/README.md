@@ -17,6 +17,9 @@ The target is configured for iPhone only (`TARGETED_DEVICE_FAMILY = 1`) and supp
 - Ad Hoc distribution also requires paid membership, device registration, and provisioning.
 - For no-signing/no-cost installation, use the PWA at `https://eshaanvivek-crypto.github.io/-StarterApp/`.
 
+## Sideloadly IPA
+The **iOS Sideloadly IPA** workflow builds an unsigned `StarterApp.ipa` for a physical iPhone and uploads it as the `StarterApp-IPA` Actions artifact. It runs automatically when iOS source changes or can be started manually from the repository's **Actions** tab. Download the artifact from the completed workflow run, extract `StarterApp.ipa`, then open it in Sideloadly and sign/install it with your Apple ID. The IPA is unsigned by design; signing and installation are handled by Sideloadly.
+
 ## Current implementation
 Native SwiftUI tabs: Home, Courses, Assignments, Inbox, Profile. Assignments have local completion toggles. All school data is fictional demo data.
 
