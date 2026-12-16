@@ -1,4 +1,4 @@
-# StarterApp Native iOS
+# LA Weather for iOS
 
 This folder contains the native SwiftUI app and its Xcode project.
 
@@ -20,7 +20,6 @@ The target is configured for iPhone only (`TARGETED_DEVICE_FAMILY = 1`) and supp
 The **iOS Sideloadly IPA** workflow builds an unsigned `StarterApp.ipa` for a physical iPhone and uploads it as the `StarterApp-IPA` Actions artifact. It runs automatically when iOS source changes or can be started manually from the repository's **Actions** tab. Download the artifact from the completed workflow run, extract `StarterApp.ipa`, then open it in Sideloadly and sign/install it with your Apple ID. The IPA is unsigned by design; signing and installation are handled by Sideloadly.
 
 ## Current implementation
-Native SwiftUI tabs: Home, Courses, Assignments, Inbox, Profile. Assignments have local completion toggles. All school data is fictional demo data.
+The app loads current conditions and the next six hours of weather for central Los Angeles from the Open-Meteo API. It refreshes on launch, every 15 minutes while open, and on pull-to-refresh. The API request uses Los Angeles coordinates and local time, and the app credits Open-Meteo in the interface.
 
-## Security and Schoology
-Do not put Apple account passwords, signing certificates, API private keys, or Schoology credentials in this repository or chat. Real Schoology integration requires authorized API access and a secure backend. Never collect a Schoology password in this demo.
+Liquid Glass is used only for the refresh control on iOS 26 and later; standard SwiftUI content surfaces remain in the content layer, with a compatible fallback for earlier iOS versions.

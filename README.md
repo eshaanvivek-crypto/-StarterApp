@@ -1,6 +1,6 @@
 # StarterApp
 
-StarterApp is a native iOS app built with SwiftUI. The repository contains the Xcode project under `ios/`; there is no web app or PWA. GitHub Pages provides a download page for the latest unsigned IPA.
+LA Weather is a native iOS weather app built with SwiftUI. It shows live conditions and an hourly forecast for Los Angeles using Open-Meteo. The repository contains the Xcode project under `ios/`; there is no web app or PWA. GitHub Pages provides a download page for the latest unsigned IPA.
 
 ## Download from GitHub Pages
 
