@@ -39,11 +39,23 @@ jobs:
           /usr/bin/zip -qr -X StarterApp.ipa Payload
           /usr/bin/unzip -l StarterApp.ipa
 
+      - name: Name versioned IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/StarterApp.xcarchive/Products/Applications/StarterApp.app"
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist")
+          TIMESTAMP=$(date -u '+%Y-%m-%d-%H%M%S')
+          IPA_NAME="LA-Weather-v${VERSION}-build${BUILD}-${TIMESTAMP}.ipa"
+          mv build/StarterApp.ipa "build/$IPA_NAME"
+          echo "IPA_NAME=$IPA_NAME" >> "$GITHUB_ENV"
+          echo "IPA_PATH=build/$IPA_NAME" >> "$GITHUB_ENV"
+
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: StarterApp-IPA
-          path: build/StarterApp.ipa
+          name: ${{ env.IPA_NAME }}
+          path: ${{ env.IPA_PATH }}
           if-no-files-found: error
           retention-days: 30
 
@@ -54,7 +66,7 @@ jobs:
           set -euo pipefail
           tag="unsigned-${GITHUB_RUN_ID}"
           gh release create "$tag" \
-            build/StarterApp.ipa \
+            "$IPA_PATH" \
             --repo "$GITHUB_REPOSITORY" \
             --title "StarterApp Unsigned IPA $GITHUB_RUN_ID" \
             --notes "Unsigned iOS IPA for sideload signing. Built from ${GITHUB_SHA}."
