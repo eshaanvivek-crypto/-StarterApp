@@ -5,17 +5,30 @@ import SwiftUI
 struct WeatherDashboardView: View {
     @StateObject private var model = WeatherViewModel()
     @State private var showingLocationSearch = false
+    @Namespace private var locationSwitcherNamespace
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         GeometryReader { geometry in
             let isLandscape = geometry.size.width > geometry.size.height
                 && geometry.size.width >= 900
+            let horizontalPadding: CGFloat = isLandscape ? 28 : 22
+            let locationSwitcherWidth = max(
+                0,
+                geometry.size.width - horizontalPadding * 2 - 128
+            )
+            let locationSegmentWidth = max(
+                112,
+                min(
+                    460,
+                    locationSwitcherWidth / CGFloat(max(model.savedLocations.count, 1))
+                )
+            )
 
             ScrollView {
                 VStack(alignment: .leading, spacing: isLandscape ? 16 : 24) {
                     header
-                    savedLocations
+                    savedLocations(segmentWidth: locationSegmentWidth)
 
                     if let conditions = model.conditions {
                         if isLandscape {
@@ -47,9 +60,9 @@ struct WeatherDashboardView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                .padding(.horizontal, isLandscape ? 28 : 22)
+                .padding(.horizontal, horizontalPadding)
                 .padding(.vertical, isLandscape ? 16 : 24)
-                .frame(maxWidth: 1120)
+                .frame(maxWidth: 1240)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: geometry.size.height, alignment: .top)
             }
@@ -133,45 +146,73 @@ struct WeatherDashboardView: View {
         }
     }
 
-    private var savedLocations: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 10) {
-                ForEach(model.savedLocations) { location in
-                    Button {
-                        Task { await model.select(location) }
-                    } label: {
-                        Text(location.name)
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
-                            .background(
-                                .white.opacity(location.id == model.currentLocation.id ? 0.24 : 0.11),
-                                in: Capsule()
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(location.id == model.currentLocation.id ? .isSelected : [])
-                }
+    private func savedLocations(segmentWidth: CGFloat) -> some View {
+        HStack(spacing: 8) {
+            ScrollView(.horizontal) {
+                HStack(spacing: 6) {
+                    ForEach(model.savedLocations) { location in
+                        Button {
+                            Task { await model.select(location) }
+                        } label: {
+                            ZStack {
+                                if location.id == model.currentLocation.id {
+                                    Capsule()
+                                        .fill(.white.opacity(0.12))
+                                        .matchedGeometryEffect(
+                                            id: "selected-location",
+                                            in: locationSwitcherNamespace
+                                        )
+                                        .modifier(LiquidGlassSwitcherSelection())
+                                }
 
-                Button {
-                    showingLocationSearch = true
-                } label: {
-                    Label("Add place", systemImage: "plus")
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .background(.white.opacity(0.11), in: Capsule())
+                                Text(location.name)
+                                    .font(.subheadline.weight(.semibold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.horizontal, 16)
+                                    .padding(.vertical, 12)
+                            }
+                            .frame(width: segmentWidth)
+                            .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(
+                            location.id == model.currentLocation.id ? .isSelected : []
+                        )
+                    }
                 }
-                .buttonStyle(.plain)
             }
+            .scrollIndicators(.hidden)
+            .background(.white.opacity(0.09), in: Capsule())
+            .overlay {
+                Capsule()
+                    .stroke(.white.opacity(0.14), lineWidth: 1)
+            }
+            .clipShape(Capsule())
+            .animation(
+                .spring(response: 0.38, dampingFraction: 0.82),
+                value: model.currentLocation.id
+            )
+
+            Button {
+                showingLocationSearch = true
+            } label: {
+                Label("Add place", systemImage: "plus")
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 14)
+                    .frame(height: 46)
+            }
+            .buttonStyle(.plain)
+            .modifier(LiquidGlassControlSurface())
+            .accessibilityLabel("Add a place")
         }
-        .scrollIndicators(.hidden)
     }
 
     private func landscapeContent(_ conditions: WeatherConditions) -> some View {
         HStack(alignment: .top, spacing: 24) {
             VStack(alignment: .leading, spacing: 18) {
-                currentWeather(conditions)
+                currentWeather(conditions, compact: true)
                 currentDetails(conditions)
             }
             .frame(minWidth: 320, maxWidth: 480, alignment: .topLeading)
@@ -195,42 +236,89 @@ struct WeatherDashboardView: View {
         }
     }
 
-    private func currentWeather(_ conditions: WeatherConditions) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: conditions.current.symbolName)
-                .symbolRenderingMode(.hierarchical)
-                .font(.system(size: 48, weight: .light))
-                .accessibilityHidden(true)
+    @ViewBuilder
+    private func currentWeather(
+        _ conditions: WeatherConditions,
+        compact: Bool = false
+    ) -> some View {
+        if compact {
+            HStack(spacing: 18) {
+                VStack(spacing: 2) {
+                    Image(systemName: conditions.current.symbolName)
+                        .symbolRenderingMode(.hierarchical)
+                        .font(.system(size: 38, weight: .light))
+                        .accessibilityHidden(true)
 
-            Text("\(Int(conditions.current.temperatureF.rounded()))°")
-                .font(.system(size: 92, weight: .thin, design: .rounded))
-                .minimumScaleFactor(0.65)
-                .lineLimit(1)
-                .accessibilityLabel(
-                    "\(Int(conditions.current.temperatureF.rounded())) degrees Fahrenheit"
-                )
-
-            Text(conditions.current.condition)
-                .font(.title2.weight(.medium))
-
-            Text("Feels like \(Int(conditions.current.feelsLikeF.rounded()))°")
-                .font(.body)
-                .foregroundStyle(.white.opacity(0.82))
-
-            if let today = conditions.daily.first {
-                HStack(spacing: 14) {
-                    Label("H: \(Int(today.highF.rounded()))°", systemImage: "arrow.up")
-                    Label("L: \(Int(today.lowF.rounded()))°", systemImage: "arrow.down")
+                    Text("\(Int(conditions.current.temperatureF.rounded()))°")
+                        .font(.system(size: 76, weight: .thin, design: .rounded))
+                        .minimumScaleFactor(0.65)
+                        .lineLimit(1)
+                        .accessibilityLabel(
+                            "\(Int(conditions.current.temperatureF.rounded())) degrees Fahrenheit"
+                        )
                 }
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.white.opacity(0.84))
-                .padding(.top, 2)
+
+                VStack(alignment: .leading, spacing: 9) {
+                    Text(conditions.current.condition)
+                        .font(.title3.weight(.medium))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+
+                    Text("Feels like \(Int(conditions.current.feelsLikeF.rounded()))°")
+                        .font(.subheadline)
+                        .foregroundStyle(.white.opacity(0.82))
+
+                    if let today = conditions.daily.first {
+                        HStack(spacing: 12) {
+                            Label("H: \(Int(today.highF.rounded()))°", systemImage: "arrow.up")
+                            Label("L: \(Int(today.lowF.rounded()))°", systemImage: "arrow.down")
+                        }
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.84))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .padding(18)
+            .frame(maxWidth: .infinity, minHeight: 150, alignment: .leading)
+            .background(.black.opacity(0.12), in: RoundedRectangle(cornerRadius: 24))
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                Image(systemName: conditions.current.symbolName)
+                    .symbolRenderingMode(.hierarchical)
+                    .font(.system(size: 48, weight: .light))
+                    .accessibilityHidden(true)
+
+                Text("\(Int(conditions.current.temperatureF.rounded()))°")
+                    .font(.system(size: 92, weight: .thin, design: .rounded))
+                    .minimumScaleFactor(0.65)
+                    .lineLimit(1)
+                    .accessibilityLabel(
+                        "\(Int(conditions.current.temperatureF.rounded())) degrees Fahrenheit"
+                    )
+
+                Text(conditions.current.condition)
+                    .font(.title2.weight(.medium))
+
+                Text("Feels like \(Int(conditions.current.feelsLikeF.rounded()))°")
+                    .font(.body)
+                    .foregroundStyle(.white.opacity(0.82))
+
+                if let today = conditions.daily.first {
+                    HStack(spacing: 14) {
+                        Label("H: \(Int(today.highF.rounded()))°", systemImage: "arrow.up")
+                        Label("L: \(Int(today.lowF.rounded()))°", systemImage: "arrow.down")
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.84))
+                    .padding(.top, 2)
+                }
+            }
+            .padding(.top, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+            .background(.black.opacity(0.12), in: RoundedRectangle(cornerRadius: 24))
         }
-        .padding(.top, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(20)
-        .background(.black.opacity(0.12), in: RoundedRectangle(cornerRadius: 24))
     }
 
     private func hourlyForecast(_ conditions: WeatherConditions) -> some View {
@@ -681,6 +769,28 @@ private struct LiquidGlassControlSurface: ViewModifier {
         }
         #else
         content.background(.ultraThinMaterial, in: Circle())
+        #endif
+    }
+}
+
+private struct LiquidGlassSwitcherSelection: ViewModifier {
+    func body(content: Content) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular.interactive(), in: Capsule())
+        } else {
+            content
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay {
+                    Capsule().stroke(.white.opacity(0.22), lineWidth: 1)
+                }
+        }
+        #else
+        content
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay {
+                Capsule().stroke(.white.opacity(0.22), lineWidth: 1)
+            }
         #endif
     }
 }
