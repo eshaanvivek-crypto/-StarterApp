@@ -1,6 +1,10 @@
 # StarterApp
 
-StarterApp is a native iOS app built with SwiftUI. The repository contains the Xcode project under `ios/`; there is no web app or PWA.
+StarterApp is a native iOS app built with SwiftUI. The repository contains the Xcode project under `ios/`; there is no web app or PWA. GitHub Pages provides a download page for the latest unsigned IPA.
+
+## Download from GitHub Pages
+
+Visit [the StarterApp download page](https://eshaanvivek-crypto.github.io/-StarterApp/) on GitHub Pages and select **Download StarterApp.ipa**. The download is the native iOS app package, not a web app. It is unsigned and must be signed and installed with Sideloadly; it cannot be installed directly from Safari.
 
 ## Run on iPhone
 

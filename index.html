@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10264d">
+  <title>Get StarterApp for iPhone</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #17243a;
+      background: #f3f6fb;
+    }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    main {
+      width: min(100%, 520px);
+      box-sizing: border-box;
+      padding: 32px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 16px 48px #14284a18;
+    }
+    .mark {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: #1f5cb8;
+      color: #fff;
+      font-size: 28px;
+      font-weight: 800;
+    }
+    h1 { margin: 20px 0 8px; }
+    p, ol { color: #52627a; line-height: 1.6; }
+    .download {
+      display: block;
+      margin: 24px 0;
+      padding: 15px 18px;
+      border-radius: 12px;
+      background: #1f5cb8;
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+    }
+    .note {
+      padding: 14px;
+      border-radius: 12px;
+      background: #fff7e8;
+      color: #75501a;
+      font-size: 14px;
+    }
+    a:not(.download) { color: #1f5cb8; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark" aria-hidden="true">S</div>
+    <h1>StarterApp for iPhone</h1>
+    <p>Download the native iOS app package below. This is an unsigned IPA; it is not a web app and cannot be installed by tapping it in Safari.</p>
+    <a class="download" href="https://github.com/eshaanvivek-crypto/-StarterApp/releases/latest/download/StarterApp.ipa">Download StarterApp.ipa</a>
+    <h2>Install with Sideloadly</h2>
+    <ol>
+      <li>Download the IPA on a Mac or PC.</li>
+      <li>Open it in <a href="https://sideloadly.io/">Sideloadly</a> and sign it with your Apple ID.</li>
+      <li>Connect your iPhone and follow Sideloadly's installation steps.</li>
+    </ol>
+    <p class="note"><strong>Note:</strong> The IPA is unsigned by design. Signing and installation require Sideloadly; a free Apple ID can be used, but its app provisioning must be renewed periodically.</p>
+    <p>Need the source? See the <a href="https://github.com/eshaanvivek-crypto/-StarterApp">StarterApp repository</a>.</p>
+  </main>
+</body>
+</html>
