@@ -5,6 +5,7 @@ import SwiftUI
 struct WeatherDashboardView: View {
     @StateObject private var model = WeatherViewModel()
     @State private var showingLocationSearch = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         GeometryReader { geometry in
@@ -67,11 +68,12 @@ struct WeatherDashboardView: View {
                 Task { await model.select(location) }
             }
         }
-        .task {
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
             await model.refresh()
             while !Task.isCancelled {
                 do {
-                    try await Task.sleep(nanoseconds: 15 * 60 * 1_000_000_000)
+                    try await Task.sleep(nanoseconds: 5 * 60 * 1_000_000_000)
                 } catch {
                     return
                 }
