@@ -2,9 +2,9 @@
 
 LA Weather is a native iOS weather app built with SwiftUI. It shows live conditions and an hourly forecast for Los Angeles using Open-Meteo. The repository contains the Xcode project under `ios/`; there is no web app or PWA. GitHub Pages provides a download page for the latest unsigned IPA.
 
-## Download from GitHub Pages
+## Download LA Weather from GitHub Pages
 
-Visit [the StarterApp download page](https://eshaanvivek-crypto.github.io/-StarterApp/) on GitHub Pages and select **Download StarterApp.ipa**. The download is the native iOS app package, not a web app. It is unsigned and must be signed and installed with Sideloadly; it cannot be installed directly from Safari.
+Visit [the LA Weather download page](https://eshaanvivek-crypto.github.io/-StarterApp/) on GitHub Pages and select **Download LA Weather IPA**. The download is the native iOS app package, not a web app. It is unsigned and must be signed and installed with Sideloadly; it cannot be installed directly from Safari.
 
 ## Run on iPhone
 
