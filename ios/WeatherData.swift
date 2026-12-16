@@ -197,8 +197,8 @@ private struct AppleWeatherProvider {
                 highF: day.highTemperature.converted(to: .fahrenheit).value,
                 precipitationChance: Int((day.precipitationChance * 100).rounded()),
                 uvIndex: day.uvIndex.value,
-                sunrise: day.sunrise?.formatted(date: .omitted, time: .shortened),
-                sunset: day.sunset?.formatted(date: .omitted, time: .shortened),
+                sunrise: day.sun.sunrise?.formatted(date: .omitted, time: .shortened),
+                sunset: day.sun.sunset?.formatted(date: .omitted, time: .shortened),
                 symbolName: day.symbolName
             )
         }
