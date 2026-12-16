@@ -20,6 +20,8 @@ The app supports iPhone and iPad running iOS 17 or newer, including iPad (10th g
 The **iOS Sideloadly IPA** workflow builds an unsigned `StarterApp.ipa` for a physical iPhone and uploads it as the `StarterApp-IPA` Actions artifact. It runs automatically when iOS source changes or can be started manually from the repository's **Actions** tab. Download the artifact from the completed workflow run, extract `StarterApp.ipa`, then open it in Sideloadly and sign/install it with your Apple ID. The IPA is unsigned by design; signing and installation are handled by Sideloadly.
 
 ## Current implementation
-The app loads current conditions and the next six hours of weather for central Los Angeles from the Open-Meteo API. It refreshes on launch, every 15 minutes while open, and on pull-to-refresh. The API request uses Los Angeles coordinates and local time, and the app credits Open-Meteo in the interface.
+The app loads current conditions, a 24-hour forecast, and a 10-day forecast. Apple WeatherKit is used when the app's Apple Developer App ID has the WeatherKit capability enabled and the signed build has its matching entitlement. Otherwise, the app falls back to Open-Meteo and identifies that source in the interface. WeatherKit data includes Apple's required attribution and legal link.
 
-Liquid Glass is used only for the refresh control on iOS 26 and later; standard SwiftUI content surfaces remain in the content layer, with a compatible fallback for earlier iOS versions.
+Search for cities, neighborhoods, and landmarks with Apple MapKit; selected locations are saved on the device. Refresh happens on launch, every 15 minutes while open, and on pull-to-refresh. Weather conditions choose a matching scenic photo background, with a contrast overlay behind the forecast.
+
+The layout stacks vertically in portrait and changes to a two-column dashboard on wide landscape iPad screens, remaining scrollable when the available height is constrained. Liquid Glass is used for controls on iOS 26 and later, with a compatible material fallback on earlier iOS versions.
