@@ -2,15 +2,15 @@
 
 This folder contains the native SwiftUI app and its Xcode project.
 
-## Run it on an iPhone
+## Run it on iPhone or iPad
 1. Install Xcode on a Mac and open `ios/StarterApp.xcodeproj`.
-2. Connect an iPhone 13, unlock it, and trust the Mac if prompted.
+2. Connect an iPhone or iPad, unlock it, and trust the Mac if prompted.
 3. In **Signing & Capabilities**, select your Apple ID team. Keep automatic signing enabled.
-4. Select the connected **iPhone 13** as the run destination and press **Run**.
+4. Select the connected device as the run destination and press **Run**.
 
 A free Apple ID can install a development build on your own iPhone without a paid Apple Developer membership. Free provisioning is temporary and must be renewed periodically; it is not a permanent distributable `.ipa`.
 
-The target is configured for iPhone only (`TARGETED_DEVICE_FAMILY = 1`) and supports iPhone 13 running iOS 17 or newer.
+The app supports iPhone and iPad running iOS 17 or newer, including iPad (10th generation). Its layout adapts to wide screens and iPad multitasking.
 
 ## Distribution
 - App Store/TestFlight distribution requires the paid Apple Developer Program.

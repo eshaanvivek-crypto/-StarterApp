@@ -11,10 +11,30 @@ struct WeatherDashboardView: View {
                 header
 
                 if let conditions = model.conditions {
-                    currentWeather(conditions)
-                    hourlyForecast
-                    currentDetails(conditions)
-                    attribution
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .top, spacing: 28) {
+                            VStack(alignment: .leading, spacing: 28) {
+                                currentWeather(conditions)
+                                currentDetails(conditions)
+                            }
+                            .frame(minWidth: 300, maxWidth: 460, alignment: .topLeading)
+
+                            VStack(alignment: .leading, spacing: 28) {
+                                hourlyForecast
+                                attribution
+                            }
+                            .frame(minWidth: 320, maxWidth: 460, alignment: .topLeading)
+                        }
+                        .frame(maxWidth: 948, alignment: .center)
+
+                        VStack(alignment: .leading, spacing: 28) {
+                            currentWeather(conditions)
+                            hourlyForecast
+                            currentDetails(conditions)
+                            attribution
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .center)
                 } else if model.isRefreshing {
                     ProgressView("Fetching current conditions…")
                         .tint(.white)
@@ -33,6 +53,8 @@ struct WeatherDashboardView: View {
             .padding(.horizontal, 24)
             .padding(.top, 18)
             .padding(.bottom, 36)
+            .frame(maxWidth: 1000)
+            .frame(maxWidth: .infinity, alignment: .top)
         }
         .background {
             LinearGradient(
@@ -350,9 +372,31 @@ private struct OpenMeteoClient {
             throw WeatherServiceError.httpStatus(response.statusCode)
         }
 
-        let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
-        return try decoder.decode(WeatherConditions.self, from: data)
+        do {
+            return try JSONDecoder().decode(WeatherConditions.self, from: data)
+        } catch let error as DecodingError {
+            throw weatherDecodingFailure(error)
+        }
+    }
+}
+
+private func weatherDecodingFailure(_ error: DecodingError) -> WeatherServiceError {
+    func fieldPath(_ codingPath: [any CodingKey]) -> String {
+        codingPath.map(\.stringValue).joined(separator: ".")
+    }
+
+    switch error {
+    case let .keyNotFound(key, context):
+        let path = fieldPath(context.codingPath + [key])
+        return .decoding("The weather response is missing '\(path)'.")
+    case let .valueNotFound(_, context):
+        return .decoding("The weather response has no value for '\(fieldPath(context.codingPath))'.")
+    case let .typeMismatch(_, context):
+        return .decoding("The weather response has an invalid value for '\(fieldPath(context.codingPath))'.")
+    case let .dataCorrupted(context):
+        return .decoding("The weather response is invalid at '\(fieldPath(context.codingPath))'.")
+    @unknown default:
+        return .decoding("The weather response has an unsupported format.")
     }
 }
 
@@ -360,6 +404,7 @@ private enum WeatherServiceError: LocalizedError {
     case invalidURL
     case invalidResponse
     case httpStatus(Int)
+    case decoding(String)
 
     var errorDescription: String? {
         return switch self {
@@ -369,6 +414,8 @@ private enum WeatherServiceError: LocalizedError {
             "The weather service returned an invalid response."
         case .httpStatus(let status):
             "The weather service returned status \(status)."
+        case .decoding(let message):
+            message
         }
     }
 }
@@ -387,6 +434,17 @@ private struct CurrentConditions: Decodable {
     let precipitation: Double
     let weatherCode: Int
     let windSpeed10m: Double
+
+    enum CodingKeys: String, CodingKey {
+        case time
+        case temperature2m = "temperature_2m"
+        case relativeHumidity2m = "relative_humidity_2m"
+        case apparentTemperature = "apparent_temperature"
+        case isDay = "is_day"
+        case precipitation
+        case weatherCode = "weather_code"
+        case windSpeed10m = "wind_speed_10m"
+    }
 }
 
 private struct HourlyConditions: Decodable {
@@ -395,6 +453,14 @@ private struct HourlyConditions: Decodable {
     let precipitationProbability: [Int]
     let weatherCode: [Int]
     let isDay: [Int]
+
+    enum CodingKeys: String, CodingKey {
+        case time
+        case temperature2m = "temperature_2m"
+        case precipitationProbability = "precipitation_probability"
+        case weatherCode = "weather_code"
+        case isDay = "is_day"
+    }
 }
 
 private struct ForecastHour: Identifiable {
