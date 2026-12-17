@@ -1,0 +1,51 @@
+name: Add DMG files to IPA releases
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: macos-26
+    steps:
+      - name: Add DMG assets to existing IPA releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          while IFS= read -r tag; do
+            assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets[].name')
+            if printf '%s\n' "$assets" | grep -qE '\.dmg$'; then
+              continue
+            fi
+
+            while IFS= read -r asset; do
+              [[ "$asset" == *.ipa ]] || continue
+
+              work_dir=$(mktemp -d)
+              ipa_path="$work_dir/$asset"
+              gh release download "$tag" \
+                --repo "$GITHUB_REPOSITORY" \
+                --pattern "$asset" \
+                --dir "$work_dir"
+
+              dmg_name="${asset%.ipa}.dmg"
+              dmg_path="$work_dir/$dmg_name"
+              mkdir "$work_dir/dmg-content"
+              cp "$ipa_path" "$work_dir/dmg-content/"
+              hdiutil create \
+                -volname "StarterApp" \
+                -srcfolder "$work_dir/dmg-content" \
+                -ov \
+                -format UDZO \
+                "$dmg_path"
+
+              gh release upload "$tag" "$dmg_path" \
+                --repo "$GITHUB_REPOSITORY" \
+                --clobber
+              rm -rf "$work_dir"
+            done <<< "$assets"
+          done < <(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[].tag_name')

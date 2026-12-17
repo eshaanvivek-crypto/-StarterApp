@@ -51,11 +51,28 @@ jobs:
           echo "IPA_NAME=$IPA_NAME" >> "$GITHUB_ENV"
           echo "IPA_PATH=build/$IPA_NAME" >> "$GITHUB_ENV"
 
+      - name: Package IPA in DMG
+        run: |
+          set -euo pipefail
+          DMG_NAME="${IPA_NAME%.ipa}.dmg"
+          mkdir -p build/dmg-content
+          cp "$IPA_PATH" build/dmg-content/
+          hdiutil create \
+            -volname "StarterApp" \
+            -srcfolder build/dmg-content \
+            -ov \
+            -format UDZO \
+            "build/$DMG_NAME"
+          echo "DMG_NAME=$DMG_NAME" >> "$GITHUB_ENV"
+          echo "DMG_PATH=build/$DMG_NAME" >> "$GITHUB_ENV"
+
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.IPA_NAME }}
-          path: ${{ env.IPA_PATH }}
+          path: |
+            ${{ env.IPA_PATH }}
+            ${{ env.DMG_PATH }}
           if-no-files-found: error
           retention-days: 30
 
@@ -67,6 +84,7 @@ jobs:
           tag="unsigned-${GITHUB_RUN_ID}"
           gh release create "$tag" \
             "$IPA_PATH" \
+            "$DMG_PATH" \
             --repo "$GITHUB_REPOSITORY" \
             --title "StarterApp Unsigned IPA $GITHUB_RUN_ID" \
             --notes "Unsigned iOS IPA for sideload signing. Built from ${GITHUB_SHA}."
