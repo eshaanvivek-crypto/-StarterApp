@@ -1,4 +1,4 @@
-name: iOS build check
+name: Carnival Firenze iOS build check
 
 on:
   push:
@@ -16,7 +16,7 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
-      - name: Build StarterApp for iOS Simulator
+      - name: Build Carnival Firenze for iOS Simulator
         run: |
           xcodebuild \
             -project ios/StarterApp.xcodeproj \

@@ -1,19 +1,17 @@
-# StarterApp
+# Carnival Firenze Cruise Companion
 
-LA Weather is a native iOS weather app built with SwiftUI. It shows live conditions and an hourly forecast for Los Angeles using Open-Meteo. The repository contains the Xcode project under `ios/`; there is no web app or PWA. GitHub Pages provides a download page for the latest unsigned IPA.
+An independent, fan-made native iOS cruise-planning concept inspired by Carnival Firenze. Built with SwiftUI for iOS 17 and later, it includes a ship-inspired home screen, an illustrative sample itinerary, and a packing checklist saved on the device. It does not connect to bookings or provide live sailing information, and is not affiliated with Carnival Cruise Line.
 
-## Download LA Weather from GitHub Pages
+## Download the iOS app
 
-Visit [the LA Weather download page](https://eshaanvivek-crypto.github.io/-StarterApp/) on GitHub Pages and select **Download LA Weather IPA**. The download is the native iOS app package, not a web app. It is unsigned and must be signed and installed with Sideloadly; it cannot be installed directly from Safari.
+Visit the [Firenze app download page](https://eshaanvivek-crypto.github.io/-StarterApp/) or download the latest [`Carnival-Firenze.ipa`](https://github.com/eshaanvivek-crypto/-StarterApp/releases/latest/download/Carnival-Firenze.ipa). The IPA is unsigned and must be signed and installed with Sideloadly; it cannot be installed directly from Safari.
 
-## Run on iPhone
+## Build on a Mac
 
 1. Open `ios/StarterApp.xcodeproj` in Xcode on a Mac.
 2. Select your Apple ID team under **Signing & Capabilities**.
 3. Choose an iPhone run destination and press **Run**.
 
-## Build an IPA for Sideloadly
+The **Carnival Firenze iOS IPA** GitHub Actions workflow builds an unsigned IPA on macOS when iOS source changes or when started manually. Download the IPA from the workflow run or its release. Use Sideloadly to sign and install it with your Apple ID. App Store and TestFlight distribution require the Apple Developer Program.
 
-The **iOS Sideloadly IPA** workflow builds an unsigned IPA and uploads it as the `StarterApp-IPA` artifact. Run it from the repository's **Actions** tab, then download the artifact from the completed workflow run. Open `StarterApp.ipa` in Sideloadly to sign and install it with your Apple ID.
-
-The IPA is unsigned by design; signing and installation are handled by Sideloadly. App Store and TestFlight distribution require the Apple Developer Program.
+All itinerary content is illustrative. Confirm sailing dates, port calls, onboard services, and travel requirements through your booking and official Carnival Cruise Line channels.
