@@ -4,7 +4,7 @@ import SwiftUI
 struct StarterAppApp: App {
     var body: some Scene {
         WindowGroup {
-            WeatherDashboardView()
+            CruiseExperienceView()
         }
     }
 }

@@ -1,4 +1,4 @@
-name: iOS Sideloadly IPA
+name: Carnival Firenze iOS IPA
 
 on:
   push:
@@ -24,47 +24,34 @@ jobs:
             -scheme StarterApp \
             -configuration Release \
             -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/StarterApp.xcarchive" \
+            -archivePath "$RUNNER_TEMP/CarnivalFirenze.xcarchive" \
             CODE_SIGNING_ALLOWED=NO \
             archive
 
       - name: Package IPA
         run: |
           set -euo pipefail
-          APP_PATH="$RUNNER_TEMP/StarterApp.xcarchive/Products/Applications/StarterApp.app"
+          APP_PATH="$RUNNER_TEMP/CarnivalFirenze.xcarchive/Products/Applications/StarterApp.app"
           test -d "$APP_PATH"
           mkdir -p build/Payload
-          cp -R "$APP_PATH" build/Payload/StarterApp.app
+          cp -R "$APP_PATH" build/Payload/Firenze.app
           cd build
-          /usr/bin/zip -qr -X StarterApp.ipa Payload
-          /usr/bin/unzip -l StarterApp.ipa
+          /usr/bin/zip -qr -X Carnival-Firenze.ipa Payload
+          /usr/bin/unzip -l Carnival-Firenze.ipa
 
       - name: Name versioned IPA
         run: |
           set -euo pipefail
-          APP_PATH="$RUNNER_TEMP/StarterApp.xcarchive/Products/Applications/StarterApp.app"
+          APP_PATH="$RUNNER_TEMP/CarnivalFirenze.xcarchive/Products/Applications/StarterApp.app"
           VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist")
           BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist")
           TIMESTAMP=$(date -u '+%Y-%m-%d-%H%M%S')
-          IPA_NAME="LA-Weather-v${VERSION}-build${BUILD}-${TIMESTAMP}.ipa"
-          mv build/StarterApp.ipa "build/$IPA_NAME"
+          IPA_NAME="Carnival-Firenze-v${VERSION}-build${BUILD}-${TIMESTAMP}.ipa"
+          mv build/Carnival-Firenze.ipa "build/$IPA_NAME"
+          cp "build/$IPA_NAME" build/Carnival-Firenze.ipa
           echo "IPA_NAME=$IPA_NAME" >> "$GITHUB_ENV"
           echo "IPA_PATH=build/$IPA_NAME" >> "$GITHUB_ENV"
-
-      - name: Package IPA in DMG
-        run: |
-          set -euo pipefail
-          DMG_NAME="${IPA_NAME%.ipa}.dmg"
-          mkdir -p build/dmg-content
-          cp "$IPA_PATH" build/dmg-content/
-          hdiutil create \
-            -volname "StarterApp" \
-            -srcfolder build/dmg-content \
-            -ov \
-            -format UDZO \
-            "build/$DMG_NAME"
-          echo "DMG_NAME=$DMG_NAME" >> "$GITHUB_ENV"
-          echo "DMG_PATH=build/$DMG_NAME" >> "$GITHUB_ENV"
+          echo "RELEASE_IPA_PATH=build/Carnival-Firenze.ipa" >> "$GITHUB_ENV"
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
@@ -72,7 +59,7 @@ jobs:
           name: ${{ env.IPA_NAME }}
           path: |
             ${{ env.IPA_PATH }}
-            ${{ env.DMG_PATH }}
+            ${{ env.RELEASE_IPA_PATH }}
           if-no-files-found: error
           retention-days: 30
 
@@ -84,7 +71,7 @@ jobs:
           tag="unsigned-${GITHUB_RUN_ID}"
           gh release create "$tag" \
             "$IPA_PATH" \
-            "$DMG_PATH" \
+            "$RELEASE_IPA_PATH" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "StarterApp Unsigned IPA $GITHUB_RUN_ID" \
+            --title "Carnival Firenze Unsigned IPA $GITHUB_RUN_ID" \
             --notes "Unsigned iOS IPA for sideload signing. Built from ${GITHUB_SHA}."
