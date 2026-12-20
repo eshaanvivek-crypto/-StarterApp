@@ -1,6 +1,10 @@
 # Carnival Firenze Cruise Companion
 
-An independent, fan-made native iOS cruise-planning concept inspired by Carnival Firenze. Built with SwiftUI for iOS 17 and later, it includes a ship-inspired home screen, an illustrative sample itinerary, and a packing checklist saved on the device. It does not connect to bookings or provide live sailing information, and is not affiliated with Carnival Cruise Line.
+An independent, fan-made cruise-planning companion inspired by Carnival Firenze. The GitHub Pages website and native SwiftUI iOS app include an illustrative sample itinerary and a packing checklist. Neither connects to bookings or provides live sailing information, and neither is affiliated with Carnival Cruise Line.
+
+## Website
+
+Open the [Firenze Cruise Companion](https://eshaanvivek-crypto.github.io/-StarterApp/) on desktop or mobile. The packing checklist is saved in the current browser.
 
 ## Download the iOS app
 
