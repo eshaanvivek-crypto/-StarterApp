@@ -111,30 +111,7 @@ struct CruiseExperienceView: View {
 
     private var shipFeatureCard: some View {
         ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [CruisePalette.navy, CruisePalette.ocean],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-
-            Circle()
-                .fill(.white.opacity(0.06))
-                .frame(width: 210, height: 210)
-                .offset(x: 230, y: -82)
-            Circle()
-                .stroke(.white.opacity(0.13), lineWidth: 1)
-                .frame(width: 240, height: 240)
-                .offset(x: 215, y: 120)
-
-            Image(systemName: "ferry.fill")
-                .font(.system(size: 112, weight: .regular))
-                .foregroundStyle(CruisePalette.gold.opacity(0.88))
-                .rotationEffect(.degrees(-5))
-                .offset(x: 220, y: 42)
-                .accessibilityHidden(true)
+            shipPhoto(height: 270)
 
             VStack(alignment: .leading, spacing: 0) {
                 Label("A VOYAGE OF YOUR OWN", systemImage: "sparkles")
@@ -176,6 +153,29 @@ struct CruiseExperienceView: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .accessibilityElement(children: .contain)
+    }
+
+    private func shipPhoto(height: CGFloat) -> some View {
+        GeometryReader { geometry in
+            Image("CarnivalFirenzeShip")
+                .resizable()
+                .scaledToFill()
+                .frame(width: geometry.size.width, height: geometry.size.height)
+                .clipped()
+                .overlay {
+                    LinearGradient(
+                        stops: [
+                            .init(color: CruisePalette.ink.opacity(0.82), location: 0),
+                            .init(color: CruisePalette.navy.opacity(0.64), location: 0.48),
+                            .init(color: .clear, location: 1)
+                        ],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                }
+                .accessibilityHidden(true)
+        }
+        .frame(height: height)
     }
 
     private var itineraryPage: some View {
@@ -250,21 +250,10 @@ struct CruiseExperienceView: View {
                 pageHeader(eyebrow: "MEET YOUR SHIP", title: "Carnival Firenze")
 
                 ZStack {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [CruisePalette.navy, CruisePalette.ocean],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                    Image(systemName: "water.waves")
-                        .font(.system(size: 66, weight: .light))
-                        .foregroundStyle(.white.opacity(0.13))
-                        .offset(x: 93, y: 38)
+                    shipPhoto(height: 205)
                     VStack(alignment: .leading, spacing: 12) {
-                        Image(systemName: "ferry.fill")
-                            .font(.system(size: 34))
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 22, weight: .semibold))
                             .foregroundStyle(CruisePalette.gold)
                         Text("Bring a little Italian flair to sea.")
                             .font(.system(size: 24, weight: .bold, design: .rounded))
